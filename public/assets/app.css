@@ -1,0 +1,25 @@
+/* Page-level styles and theme colours. Components read the custom properties. */
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9; --bg-raised: #ffffff; --fg: #1b1d21; --muted: #5b6270;
+  --border: #dde1e6; --border-strong: #9aa3ae; --accent: #1a5fb4; --on-accent: #ffffff;
+  --focus: #1a5fb4; --chip: #e7eefb; --warn-bg: #fff4d6; --warn-fg: #5c4200;
+  --toast-bg: #1b1d21; --toast-fg: #ffffff; --error-bg: #a51d2d; --error-fg: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171a; --bg-raised: #1e2125; --fg: #e9ecef; --muted: #a4acb6;
+    --border: #2e3338; --border-strong: #59616b; --accent: #78aeed; --on-accent: #0b1a2e;
+    --focus: #78aeed; --chip: #24344a; --warn-bg: #3d3000; --warn-fg: #ffe7a0;
+    --toast-bg: #e9ecef; --toast-fg: #15171a; --error-bg: #ff7b86; --error-fg: #2a0006;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171a; --bg-raised: #1e2125; --fg: #e9ecef; --muted: #a4acb6;
+  --border: #2e3338; --border-strong: #59616b; --accent: #78aeed; --on-accent: #0b1a2e;
+  --focus: #78aeed; --chip: #24344a; --warn-bg: #3d3000; --warn-fg: #ffe7a0;
+  --toast-bg: #e9ecef; --toast-fg: #15171a; --error-bg: #ff7b86; --error-fg: #2a0006;
+}
+html { background: var(--bg); color: var(--fg); }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif; line-height: 1.45; }
+noscript p { max-width: 640px; margin: 32px auto; padding: 0 16px; }

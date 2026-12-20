@@ -3,36 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Search internships and keep a list of the ones you like." />
     <title>Job board</title>
-    <style>
-      body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 640px; padding: 16px; }
-      li { align-items: center; border: 1px solid #ddd; border-radius: 8px; display: flex; gap: 12px; list-style: none; margin: 8px 0; padding: 12px; }
-      li span { flex: 1; }
-      ul { padding: 0; }
-      input { font-size: 16px; padding: 8px; width: 100%; box-sizing: border-box; }
-      button { background: #fff; border: 1px solid #888; border-radius: 6px; cursor: pointer; font: inherit; padding: 6px 12px; white-space: nowrap; }
-      button[aria-pressed="true"] { background: #1a5fb4; border-color: #1a5fb4; color: #fff; }
-      button:disabled { cursor: wait; opacity: 0.6; }
-      button:focus-visible, input:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
-      .empty { color: #666; }
-      #status:not(:empty) { background: #fdecea; border-radius: 6px; color: #8a1c13; padding: 8px 12px; }
-    </style>
+    <link rel="icon" href="{{asset:/assets/icon.svg}}" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="{{asset:/assets/app.css}}" />
+    <script type="importmap" nonce="{{nonce}}">{{importmap}}</script>
+    <script type="module" nonce="{{nonce}}" src="{{asset:/assets/app.js}}"></script>
   </head>
   <body>
-    <h1>Jobs</h1>
-    <p id="status" role="status"></p>
-
-    <section aria-labelledby="saved-heading">
-      <h2 id="saved-heading">Saved jobs (<span id="saved-count">0</span>)</h2>
-      <ul id="saved"></ul>
-      <p id="saved-empty" class="empty">No saved jobs yet.</p>
-    </section>
-
-    <section aria-labelledby="jobs-heading">
-      <h2 id="jobs-heading">All jobs</h2>
-      <input id="search" placeholder="Search by title, company or place" aria-label="Search jobs" />
-      <ul id="jobs"></ul>
-    </section>
-    <script type="module" src="/app.js"></script>
+    <job-board></job-board>
+    <noscript><p>This page needs JavaScript. The API works without it: see /api/v1/openapi.json.</p></noscript>
   </body>
 </html>
