@@ -19,7 +19,7 @@ export class HttpError extends Error {
   }
 }
 
-/** code -> [status, title, what it means] */
+/** code -> [status, title, what it means] @type {Record<string, [number, string, string]>} */
 export const PROBLEMS = {
   invalid_input: [422, "Invalid input", "The request was understood, but some fields break the rules. See errors[]."],
   bad_request: [400, "Bad request", "The request could not be read, for example broken JSON."],

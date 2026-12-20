@@ -83,6 +83,7 @@ export function createConfig(env = process.env) {
     secretGenerated,
     cookieSecure: bool("COOKIE_SECURE", production),
     corsOrigins,
+    trustProxy: bool("TRUST_PROXY", false),
     rateLimit: {
       capacity: int("RATE_LIMIT_CAPACITY", 120, 1, 1_000_000),
       refillPerSec: int("RATE_LIMIT_REFILL_PER_SEC", 2, 1, 1_000_000),

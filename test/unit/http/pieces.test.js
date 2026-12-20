@@ -10,8 +10,9 @@ import { coerceQuery, querySchemas } from "../../../src/http/schemas.js";
 import { JobNotFound, VersionConflict } from "../../../src/domain/errors.js";
 
 test("cookies: parse, skip junk, first wins; serialize with flags", () => {
-  assert.deepEqual(parseCookies("a=1; b=x%20y; bad; =v; a=2; c=%E0"), { a: "1", b: "x y" });
-  assert.deepEqual(parseCookies(undefined), {});
+  assert.deepEqual({ ...parseCookies("a=1; b=x%20y; bad; =v; a=2; c=%E0") }, { a: "1", b: "x y" });
+  assert.deepEqual({ ...parseCookies(undefined) }, {});
+  assert.deepEqual({ ...parseCookies("constructor=1; toString=2") }, { constructor: "1", toString: "2" });
   assert.equal(serializeCookie("sid", "v", { httpOnly: true, secure: true, maxAgeSec: 5, sameSite: "Strict" }), "sid=v; Path=/; Max-Age=5; HttpOnly; Secure; SameSite=Strict");
   assert.equal(serializeCookie("c", "a b"), "c=a%20b; Path=/; SameSite=Lax");
 });

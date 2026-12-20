@@ -45,7 +45,7 @@ Save, list and remove jobs still work as the task asks, through `/api/v1/saved`
 
 | Command | What it does |
 |---|---|
-| `npm test` | 147 tests: unit, property-based, contract, crash, API, security, front end |
+| `npm test` | 148 tests: unit, property-based, contract, crash, API, security, front end |
 | `npm run e2e` | Drives a real Chromium-family browser through the page |
 | `npm run check` | Coverage gate (95% lines, 90% branches), mutation testing, benchmarks |
 | `npm run load` | Load test: requests per second and p50/p95/p99 |

@@ -1,10 +1,9 @@
 // @ts-check
-// The jobs, from jobs.json via lib/jobs.js. Reloads when the file changes (if watch is on).
+// The jobs, from jobs.json. Reloads when the file changes (if watch is on).
 import { createHash } from "node:crypto";
 import { watch } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { loadJobs } from "../../../lib/jobs.js";
 
 /** @typedef {import("../../application/ports/JobCatalog.js").Job} Job */
 
@@ -24,8 +23,10 @@ export class JsonJobCatalog {
   }
 
   async load() {
+    // One read: the revision hash must describe exactly the jobs that were parsed.
     const raw = await readFile(this.path);
-    const jobs = await loadJobs(this.path);
+    /** @type {Job[]} */
+    const jobs = JSON.parse(raw.toString("utf8"));
     this.jobs = jobs;
     this.byId = new Map(jobs.map((/** @type {Job} */ j) => [j.id, j]));
     this.rev = createHash("sha256").update(raw).digest("base64url").slice(0, 12);

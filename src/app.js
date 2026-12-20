@@ -65,7 +65,7 @@ export async function createApp({ config, overrides = {}, publicDir }) {
     securityHeaders({ production: config.production }),
     cors({ origins: config.corsOrigins }),
     session({ signer, ids, secure: config.cookieSecure }),
-    rateLimit({ buckets: new TokenBuckets(config.rateLimit), metrics }),
+    rateLimit({ buckets: new TokenBuckets(config.rateLimit), metrics, trustProxy: config.trustProxy }),
     staticFiles(assets),
     notReadyGuard(state),
     csrf,

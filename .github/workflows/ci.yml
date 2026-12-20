@@ -38,9 +38,10 @@ jobs:
         run: npm run bench
         env:
           BENCH_SLACK: "2"
-      - name: Types (fetched for CI only, never a dependency)
-        run: npx -y -p typescript@5 tsc -p jsconfig.json --noEmit
-        continue-on-error: true
+      - name: Types (installed for CI only, never saved as a dependency)
+        run: |
+          npm i --no-save --no-package-lock --no-audit --no-fund typescript@5 @types/node@22
+          npx tsc -p jsconfig.json --noEmit
   docker:
     runs-on: ubuntu-latest
     steps:

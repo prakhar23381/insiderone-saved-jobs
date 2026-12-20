@@ -27,5 +27,6 @@
 |---|---|---|
 | 503 `storage_unavailable` | disk full or fsync failing | free space; the failed write was rolled back, nothing to repair |
 | Everyone lost their list | `SESSION_SECRET` changed | restore the old secret |
+| Many users get 429 at once | behind a proxy, everyone shares its IP | set `TRUST_PROXY=true` (only when a proxy sets `X-Forwarded-For`) |
 | Jobs list stale | `WATCH_JOBS=false` in production | restart after editing `jobs.json` |
 | Start-up slow | huge log, old snapshot | `npm run compact` |

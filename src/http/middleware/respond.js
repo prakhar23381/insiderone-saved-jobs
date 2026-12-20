@@ -32,7 +32,12 @@ export async function respond(ctx, next) {
 
   // Strong ETag over the uncompressed bytes, for GET and HEAD successes.
   if (bytes && (ctx.method === "GET" || ctx.method === "HEAD") && ctx.status === 200) {
-    if (!ctx.headers.has("etag")) ctx.set("etag", `"${createHash("sha256").update(bytes).digest("base64url").slice(0, 27)}"`);
+    if (!ctx.headers.has("etag")) {
+      const m = memo(body);
+      const etag = m?.etag ?? `"${createHash("sha256").update(bytes).digest("base64url").slice(0, 27)}"`;
+      if (m) m.etag = etag;
+      ctx.set("etag", etag);
+    }
     const inm = ctx.req.headers["if-none-match"];
     if (inm && matchesEtag(inm, /** @type {string} */ (ctx.headers.get("etag")))) {
       ctx.status = 304;
@@ -43,11 +48,14 @@ export async function respond(ctx, next) {
   if (bytes && bytes.length >= MIN_COMPRESS_BYTES && COMPRESSIBLE.test(String(ctx.headers.get("content-type") ?? ""))) {
     ctx.append("vary", "Accept-Encoding");
     const accept = String(ctx.req.headers["accept-encoding"] ?? "");
+    const m = memo(body);
     if (/\bbr\b/.test(accept)) {
-      bytes = await brotli(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } });
+      bytes = m?.br ?? (await brotli(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }));
+      if (m) m.br = bytes;
       ctx.set("content-encoding", "br");
     } else if (/\bgzip\b/.test(accept)) {
-      bytes = await gz(bytes);
+      bytes = m?.gzip ?? (await gz(bytes));
+      if (m) m.gzip = bytes;
       ctx.set("content-encoding", "gzip");
     }
   }
@@ -58,6 +66,21 @@ export async function respond(ctx, next) {
   ctx.res.statusCode = ctx.status;
   ctx.res.end(ctx.method === "HEAD" ? undefined : bytes ?? undefined);
 }
+
+/**
+ * ETags and compressed copies of Buffer bodies that are sent again and again (static assets
+ * live in memory as the same Buffer), so each is hashed and compressed once. Weak, so one-off
+ * bodies are dropped with their Buffer.
+ * @type {WeakMap<Buffer, { etag?: string, br?: Buffer, gzip?: Buffer }>}
+ */
+const reused = new WeakMap();
+/** @param {unknown} body */
+const memo = (body) => {
+  if (!Buffer.isBuffer(body)) return null;
+  let m = reused.get(body);
+  if (!m) reused.set(body, (m = {}));
+  return m;
+};
 
 /** @param {string} header @param {string} etag */
 export function matchesEtag(header, etag) {

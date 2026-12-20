@@ -24,3 +24,18 @@ test("rate limiting: 429 with Retry-After and RateLimit headers; health checks a
     await t.stop();
   }
 });
+
+test("behind a proxy: X-Forwarded-For picks the bucket only when TRUST_PROXY is on", async () => {
+  const hit = (c, ip) => c.get("/api/v1/jobs", { headers: { "x-forwarded-for": `203.0.113.9, ${ip}` } });
+  for (const [trust, expected] of [["true", 200], ["false", 429]]) {
+    const t = await startTestApp({ env: { RATE_LIMIT_CAPACITY: "2", RATE_LIMIT_REFILL_PER_SEC: "1", TRUST_PROXY: trust } });
+    try {
+      // Fresh clients, so only the IP bucket can refuse.
+      for (let i = 0; i < 2; i++) assert.equal((await hit(t.client(), "198.51.100.1")).status, 200);
+      assert.equal((await hit(t.client(), "198.51.100.2")).status, expected, `TRUST_PROXY=${trust}`);
+      if (trust === "true") assert.equal((await hit(t.client(), "198.51.100.1")).status, 429);
+    } finally {
+      await t.stop();
+    }
+  }
+});

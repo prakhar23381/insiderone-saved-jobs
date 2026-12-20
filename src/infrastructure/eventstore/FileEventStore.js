@@ -62,7 +62,7 @@ export class FileEventStore extends BaseEventStore {
     }
 
     // A snapshot newer than the log means the log was lost or replaced; trust the log.
-    if (snapshot && commits.length && commits.at(-1).c < snapshot.lastCommit) snapshot = null;
+    if (snapshot && commits.length && commits[commits.length - 1].c < snapshot.lastCommit) snapshot = null;
 
     this.size = Buffer.byteLength(raw.slice(0, end));
     this.handle = await open(this.logPath, "a");

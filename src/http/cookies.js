@@ -4,7 +4,7 @@
 /** @param {string | undefined} header @returns {Record<string, string>} */
 export function parseCookies(header) {
   /** @type {Record<string, string>} */
-  const out = {};
+  const out = Object.create(null); // no prototype: a cookie named "constructor" is just a cookie
   for (const part of (header ?? "").split(";")) {
     const eq = part.indexOf("=");
     if (eq < 0) continue;

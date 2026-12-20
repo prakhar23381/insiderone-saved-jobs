@@ -76,6 +76,9 @@ ws.addEventListener("message", (e) => {
     const { resolve, reject } = waiting.get(msg.id);
     waiting.delete(msg.id);
     msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result);
+  } else if (msg.method === "Fetch.requestPaused") {
+    // Offline test: fail API calls the way a dropped connection does.
+    ws.send(JSON.stringify({ id: ++nextId, method: "Fetch.failRequest", params: { requestId: msg.params.requestId, errorReason: "InternetDisconnected" }, sessionId: msg.sessionId }));
   } else if (msg.method === "Runtime.exceptionThrown") {
     problems.push(`exception: ${msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text}`);
   } else if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") {
@@ -236,6 +239,33 @@ await check("a second tab sees changes live (Server-Sent Events)", async () => {
 await check("no console errors, exceptions or CSP violations", async () => {
   const real = problems.filter((p) => !/favicon/.test(p));
   if (real.length) throw new Error(real.join("\n   "));
+});
+
+// Last, because requests that fail while offline log expected network errors.
+await check("offline: a save shows at once, is queued, and syncs when back online", async () => {
+  await goto(url);
+  const before = await waitFor(`${savedCount} > 0 && ${savedCount}`, "saved list");
+  const onServer = () => app.container.deps.projection.totalSaved;
+  const serverBefore = onServer();
+  const toasts = `$("toast-stack").shadowRoot.textContent`;
+  // Offline: navigator.onLine and the offline event, and API requests fail at once.
+  await cmd("Network.enable");
+  await cmd("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await cmd("Fetch.enable", { patterns: [{ urlPattern: "*/api/*" }] });
+  await waitFor(`navigator.onLine === false`, "offline");
+  const id = await evaluate(`$$("button.save").find(b => b.getAttribute("aria-pressed") === "false").dataset.jobId`);
+  await evaluate(`$$("button.save").find(b => b.dataset.jobId === ${JSON.stringify(id)}).click()`);
+  await waitFor(`${savedCount} === ${before + 1}`, "optimistic save while offline");
+  await waitFor(`${toasts}.includes("offline")`, "queued toast");
+  await shot("5-offline");
+  if (onServer() !== serverBefore) throw new Error("the save reached the server while offline");
+  // Back online: the queue is sent as one batch.
+  await cmd("Fetch.disable");
+  await cmd("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await waitFor(`${toasts}.includes("Synced 1 change")`, "synced toast");
+  if (onServer() !== serverBefore + 1) throw new Error(`server has ${onServer()} saved, expected ${serverBefore + 1}`);
+  await goto(url);
+  await waitFor(`${savedCount} === ${before + 1}`, "save kept after reload");
 });
 
 // ----- report and clean up -----

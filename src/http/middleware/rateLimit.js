@@ -44,13 +44,27 @@ export class TokenBuckets {
 const EXEMPT = new Set(["/healthz", "/readyz", "/metrics"]);
 
 /**
- * @param {{ buckets: TokenBuckets, metrics: ReturnType<typeof import("../../observability/metrics.js").createAppMetrics> }} deps
+ * The client's address. Behind a reverse proxy every socket comes from the proxy, so with
+ * trustProxy the last X-Forwarded-For entry (the one our proxy appended) is used instead.
+ * Off by default: a client could otherwise forge the header to dodge the limit.
+ * @param {import("node:http").IncomingMessage} req @param {boolean} trustProxy
+ */
+export function clientIp(req, trustProxy) {
+  if (trustProxy) {
+    const hops = String(req.headers["x-forwarded-for"] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+    if (hops.length) return hops[hops.length - 1];
+  }
+  return req.socket.remoteAddress ?? "?";
+}
+
+/**
+ * @param {{ buckets: TokenBuckets, metrics: ReturnType<typeof import("../../observability/metrics.js").createAppMetrics>, trustProxy?: boolean }} deps
  * @returns {import("../kernel.js").Middleware}
  */
-export function rateLimit({ buckets, metrics }) {
+export function rateLimit({ buckets, metrics, trustProxy = false }) {
   return async (ctx, next) => {
     if (EXEMPT.has(ctx.path)) return next();
-    const keys = [`ip:${ctx.req.socket.remoteAddress ?? "?"}`];
+    const keys = [`ip:${clientIp(ctx.req, trustProxy)}`];
     if (ctx.state.userId) keys.push(`user:${ctx.state.userId}`);
     const results = keys.map((k) => buckets.take(k));
     const worst = results.reduce((a, b) => (a.remaining <= b.remaining ? a : b));
