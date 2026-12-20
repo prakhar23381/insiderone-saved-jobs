@@ -9,7 +9,7 @@ export function buildOpenApi(routes, { version }) {
   const paths = {};
   for (const r of routes) {
     if (r.hidden) continue;
-    const path = r.path.replace(/:(\w+)/g, "{$1}");
+    const path = r.path.replace(/\/:(\w+)/g, "/{$1}");
     paths[path] ??= {};
     paths[path][r.method.toLowerCase()] = operation(r);
   }
@@ -47,7 +47,7 @@ export function buildOpenApi(routes, { version }) {
 function operation(r) {
   /** @type {any[]} */
   const parameters = [];
-  for (const [, name] of r.path.matchAll(/:(\w+)/g)) {
+  for (const [, name] of r.path.matchAll(/\/:(\w+)/g)) {
     parameters.push({ name, in: "path", required: true, schema: { $ref: "#/components/schemas/JobId" } });
   }
   for (const [name, schema] of Object.entries(r.query?.properties ?? {})) {

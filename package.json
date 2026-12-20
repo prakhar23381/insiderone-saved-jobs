@@ -1,14 +1,20 @@
 {
   "name": "job-board-starter",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "A small job board for an insiderOne work sample. Node 20, no packages.",
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "dev": "node --watch server.js",
+    "test": "node scripts/test.js",
+    "test:unit": "node scripts/test.js test/unit test/property",
+    "test:api": "node scripts/test.js test/api test/security",
+    "coverage": "node scripts/test.js --coverage",
+    "e2e": "node scripts/e2e.js"
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "main": "server.js"
 }

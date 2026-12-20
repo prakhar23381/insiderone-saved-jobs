@@ -1,0 +1,41 @@
+{
+  "notFound": {
+    "type": "/problems/job_not_found",
+    "title": "Job not found",
+    "status": 404,
+    "detail": "No job with id nope",
+    "instance": "/api/v1/saved/nope",
+    "requestId": "<id>",
+    "jobId": "nope"
+  },
+  "invalid": {
+    "type": "/problems/invalid_input",
+    "title": "Invalid input",
+    "status": 422,
+    "detail": "The body has invalid fields.",
+    "instance": "/api/v1/saved/j1",
+    "requestId": "<id>",
+    "errors": [
+      {
+        "path": "body/tags",
+        "message": "must be array"
+      }
+    ]
+  },
+  "method": {
+    "type": "/problems/method_not_allowed",
+    "title": "Method not allowed",
+    "status": 405,
+    "detail": "POST is not allowed here.",
+    "instance": "/api/v1/saved",
+    "requestId": "<id>"
+  },
+  "csrf": {
+    "type": "/problems/csrf_failed",
+    "title": "CSRF check failed",
+    "status": 403,
+    "detail": "Missing or wrong X-CSRF-Token header.",
+    "instance": "/api/v1/saved/j1",
+    "requestId": "<id>"
+  }
+}
