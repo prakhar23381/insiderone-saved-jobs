@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Job board API",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "Save, list and remove jobs. Every user is anonymous and gets a signed session cookie. Requests that change data need the X-CSRF-Token header (from GET /api/v1/session). Writes accept If-Match: \"v<version>\" for optimistic concurrency, where version comes from the Saved-Version header. Errors are RFC 9457 problem details.",
     "license": {
       "name": "UNLICENSED",
