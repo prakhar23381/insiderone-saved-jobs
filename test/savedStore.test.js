@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { loadJobs } from "../lib/jobs.js";
 import { addSaved } from "../lib/saved.js";
 import { createSavedStore, readSaved, writeSaved } from "../lib/savedStore.js";
@@ -21,6 +22,12 @@ test("what is written is read back, with no temp file left over", async () => {
   await writeSaved(path, data);
   assert.deepEqual(await readSaved(path), data);
   assert.deepEqual(await readdir(dir).then((f) => f.filter((n) => n.endsWith(".tmp"))), []);
+});
+
+test("a file URL works as a path, like the server default", async () => {
+  const url = pathToFileURL(join(dir, "url.json"));
+  await writeSaved(url, []);
+  assert.deepEqual(await readSaved(url), []);
 });
 
 test("a broken file reads as an empty list", async (t) => {
