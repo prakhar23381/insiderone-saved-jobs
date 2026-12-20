@@ -121,7 +121,7 @@ function checkInvariants(command) {
     } else {
       c.tags.forEach((/** @type {unknown} */ t, /** @type {number} */ i) => {
         const tag = typeof t === "string" ? t.trim().toLowerCase() : "";
-        if (!tag || tag.length > LIMITS.tagMaxLength || !TAG_RE.test(tag)) {
+        if (tag.length > LIMITS.tagMaxLength || !TAG_RE.test(tag)) { // the pattern also rejects ""
           errors.push({ path: `tags/${i}`, message: "must be a short word of letters, digits or dashes" });
         }
       });

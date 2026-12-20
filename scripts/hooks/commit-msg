@@ -1,0 +1,8 @@
+#!/bin/sh
+# Conventional Commits: type(scope)!: subject   Turn on with: npm run hooks
+first=$(head -n1 "$1")
+case "$first" in Merge*|Revert*|fixup!*|squash!*) exit 0 ;; esac
+if ! printf '%s' "$first" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: .{1,72}$'; then
+  echo "commit-msg: use Conventional Commits, e.g. 'fix(api): return 404 for unknown jobs'" >&2
+  exit 1
+fi

@@ -110,3 +110,16 @@ test("JobId accepts good ids and rejects the rest", () => {
   assert.ok(Object.isFrozen(id));
   for (const bad of ["", "J1", "a/b", "x".repeat(65), 7, null, "j 1"]) assert.throws(() => new JobId(bad), InvalidInput);
 });
+
+test("limits are inclusive: the longest note, the most tags and the longest tag are accepted, one more is not", () => {
+  const max = (n) => "a".repeat(n);
+  const ok = (cmd) => assert.doesNotThrow(() => decide(emptyState(), { type: "SaveJob", jobId: "j1", ...cmd }, ctx));
+  const bad = (cmd) => assert.throws(() => decide(emptyState(), { type: "SaveJob", jobId: "j1", ...cmd }, ctx), InvalidInput);
+  ok({ note: max(500) });
+  bad({ note: max(501) });
+  ok({ tags: Array.from({ length: 10 }, (_, i) => `t${i}`) });
+  bad({ tags: Array.from({ length: 11 }, (_, i) => `t${i}`) });
+  ok({ tags: [max(32)] });
+  bad({ tags: [max(33)] });
+  bad({ tags: [""] });
+});

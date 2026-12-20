@@ -9,9 +9,17 @@
     "dev": "node --watch server.js",
     "test": "node scripts/test.js",
     "test:unit": "node scripts/test.js test/unit test/property",
+    "test:property": "node scripts/test.js test/property",
     "test:api": "node scripts/test.js test/api test/security",
-    "coverage": "node scripts/test.js --coverage",
-    "e2e": "node scripts/e2e.js"
+    "coverage": "node scripts/coverage-gate.js",
+    "mutate": "node scripts/mutate.js",
+    "bench": "node bench/run.js",
+    "load": "node bench/load.js",
+    "e2e": "node scripts/e2e.js",
+    "openapi": "node scripts/openapi.js",
+    "compact": "node scripts/compact.js",
+    "hooks": "git config core.hooksPath scripts/hooks",
+    "check": "npm run coverage && npm run mutate && npm run bench"
   },
   "engines": {
     "node": ">=20"

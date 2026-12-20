@@ -25,26 +25,31 @@ npm test       # runs the tests in test/
 See the work sample brief on insiderOne: add saved jobs (save, list, remove),
 with tests, and add a short section to this README about what you built.
 
-## Saved jobs (what I built)
+## Saved jobs (what I built), overengineered edition
 
-You can save a job, see your saved jobs, and remove them. Saved jobs are kept
-in `saved.json` (created on first save, ignored by git), so they survive a restart.
+> This is the `overengineered` branch, built as a deliberate exercise to show how far the
+> same feature can go. The answer to the task as set is on **`main`** (tag `v1.0.0`):
+> one small file of logic, a JSON file store, and 20 tests. Review that first.
 
-- **API.** `GET /api/saved` lists saved jobs, newest first, as full job objects.
-  `PUT /api/saved/:id` saves a job (201 the first time, 200 if already saved, 404
-  for an unknown job). `DELETE /api/saved/:id` removes it (204, even if it was not saved).
-- **Code.** `lib/saved.js` holds pure functions for adding, removing and listing.
-  `lib/savedStore.js` reads and writes the file. Writes go to a temp file and are
-  renamed, so a crash cannot leave half a file, and changes run one at a time, so
-  two quick saves cannot overwrite each other.
-- **Choices.** The file stores job ids, not copies, so saved jobs always show current
-  details, and a job removed from `jobs.json` drops out of the list. PUT and DELETE
-  are safe to repeat, so a double click does no harm.
-- **Page.** Each job has a Save button (`aria-pressed` shows its state) and there is
-  a Saved jobs list with Remove buttons. Errors show in a message at the top.
-- **Tests.** `npm test` covers the pure functions, the file store (missing or broken
-  file, saves at the same time) and the API end to end on a temp file.
-- **Also fixed.** A fast typist could see results for an older search; the page now
-  ignores answers to out-of-date searches. A job with no stipend no longer breaks the page.
-- **Limits.** There is one saved list for everyone (no accounts), and a JSON file
-  suits one server, not many.
+Save, list and remove jobs still work as the task asks, through `/api/v1/saved`
+([API reference](docs/api.md)). On top of that:
+
+- **Model.** Saves are stored as events in an append-only log (`data/events.ndjson`),
+  so removes can be undone with their note and tags, other tabs update live (SSE), and
+  a crash mid-write loses nothing that was acknowledged (tested at every byte, and by `kill -9`).
+- **Features.** Notes, tags, sort, filter, search, paging, CSV export, undo, offline
+  queue, English and Hindi, dark theme, keyboard shortcuts (`/` search, `t` theme).
+- **Safety.** Anonymous signed sessions (each visitor has their own list), CSRF tokens,
+  rate limits, CSP, schema validation, and RFC 9457 errors. See the [threat model](docs/threat-model.md).
+- **No dependencies.** Still Node 20+ only, nothing to install ([why](docs/adr/0001-zero-dependencies.md)).
+
+| Command | What it does |
+|---|---|
+| `npm test` | 147 tests: unit, property-based, contract, crash, API, security, front end |
+| `npm run e2e` | Drives a real Chromium-family browser through the page |
+| `npm run check` | Coverage gate (95% lines, 90% branches), mutation testing, benchmarks |
+| `npm run load` | Load test: requests per second and p50/p95/p99 |
+| `docker compose up` | Runs it in a read-only, non-root container (needs `SESSION_SECRET` in `.env`) |
+
+More: [architecture](docs/architecture.md), [decisions](docs/adr/), [runbook](docs/runbook.md),
+[changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md), [`.env.example`](.env.example).

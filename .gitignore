@@ -3,3 +3,4 @@ saved.json
 node_modules/
 .DS_Store
 data/
+.env
