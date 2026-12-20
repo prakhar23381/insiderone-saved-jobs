@@ -48,3 +48,9 @@ in `saved.json` (created on first save, ignored by git), so they survive a resta
   ignores answers to out-of-date searches. A job with no stipend no longer breaks the page.
 - **Limits.** There is one saved list for everyone (no accounts), and a JSON file
   suits one server, not many.
+
+**There is also an `overengineered` branch** (tag `v2.0.0`). It is a deliberate
+exercise in how far this feature can go: an event log with undo and crash-safety
+tests, live updates across tabs, signed per-visitor sessions, an OpenAPI-described
+API, offline support, Docker and CI. It still has no packages. The version above is
+the answer to the task as set; the branch shows the trade-offs at the other extreme.
